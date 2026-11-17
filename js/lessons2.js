@@ -72,7 +72,7 @@ void chaoMung(char ten[]) {
 }
 
 int main() {
-    chaoMung("K19IT");
+    chaoMung("lop IT");
     printf("5 binh phuong = %d\n", binhPhuong(5));
     printf("max(8, 13) = %d\n", max2(8, 13));
     return 0;

@@ -19,7 +19,7 @@ ${D.table(['Ký tự', 'Ý nghĩa'], [['\\n', 'xuống dòng'], ['\\t', 'thụt 
 
 int main() {
     printf("Hello, World!\n");
-    printf("Xin chao lop K19IT\n");
+    printf("Xin chao lop IT\n");
     return 0;
 }`},
     {t: 'In danh thiếp bằng ký tự điều khiển', c: R`#include <stdio.h>
@@ -27,7 +27,7 @@ int main() {
 int main() {
     printf("=============================\n");
     printf("Ho ten\t: Nguyen Van A\n");
-    printf("Lop\t: K19IT\n");
+    printf("Lop\t: IT\n");
     printf("Mon\t: \"Xu ly su co phan mem\"\n");
     printf("=============================\n");
     return 0;

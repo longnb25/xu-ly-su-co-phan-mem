@@ -26,11 +26,11 @@ route('quizzes', ['student', 'admin'], async () => {
   $$('[data-e]').forEach(b => b.onclick = () => quizEditor(by(b.dataset.e)));
   $('#add').onclick = () => quizEditor();
   $$('[data-r]').forEach(b => b.onclick = async () => {
-    const q = by(b.dataset.r), us = await students(), rr = res[q.id] || {};
-    const m = modal(`<h3>Kết quả: ${esc(q.title)}</h3><div class="tw" style="max-height:50vh"><table><tr><th>Sinh viên</th><th class="c">Điểm</th><th class="c">Đúng</th><th class="c">Lần làm</th></tr>${us.map(s => { const r = rr[s.id]; return `<tr><td>${esc(fullName(s))}</td><td class="c"><b>${r ? r.score : ''}</b></td><td class="c">${r ? r.correct + '/' + r.total : ''}</td><td class="c">${r ? r.tries || 1 : ''}</td></tr>`; }).join('')}</table></div>
+    const q = by(b.dataset.r), us = await students(), rr = res[q.id] || {}, U = Object.fromEntries(us.map(s => [s.id, s]));
+    const m = modal(`<h3>Kết quả: ${esc(q.title)}</h3><div class="tw" style="max-height:50vh"><table><tr><th>Sinh viên</th><th class="c">Lớp</th><th class="c">Điểm</th><th class="c">Đúng</th><th class="c">Lần làm</th></tr>${us.map(s => { const r = rr[s.id]; return `<tr><td>${esc(fullName(s))}</td><td class="c">${clsName(s.cls)}</td><td class="c"><b>${r ? r.score : ''}</b></td><td class="c">${r ? r.correct + '/' + r.total : ''}</td><td class="c">${r ? r.tries || 1 : ''}</td></tr>`; }).join('')}</table></div>
     <div class="row" style="margin-top:12px">${q.col ? `<button class="btn ok" id="push">⬆ Đưa điểm vào cột "${colName(q.col)}" của bảng điểm</button>` : '<span class="muted">Bài này chưa gắn cột điểm (chọn khi sửa).</span>'}<span class="sp"></span><button class="btn" id="x">Đóng</button></div>`);
     $('#x', m).onclick = m.close;
-    if (q.col) $('#push', m).onclick = async () => { if (!await ask(`Ghi đè cột "${colName(q.col)}" của ${Object.keys(rr).length} sinh viên đã làm bài?`, 'Ghi điểm')) return; await Promise.all(Object.entries(rr).map(([uid, r]) => DB.patch('scores/' + uid, {[q.col]: r.score}))); toast('Đã cập nhật bảng điểm'); m.close(); };
+    if (q.col) $('#push', m).onclick = async () => { if (!await ask(`Ghi đè cột "${colName(q.col)}" của ${Object.keys(rr).length} sinh viên đã làm bài?`, 'Ghi điểm')) return; await Promise.all(Object.entries(rr).map(([uid, r]) => DB.patch('scores/' + ((U[uid] || {}).cls || 'K19') + '/' + uid, {[q.col]: r.score}))); toast('Đã cập nhật bảng điểm'); m.close(); };
   });
 });
 

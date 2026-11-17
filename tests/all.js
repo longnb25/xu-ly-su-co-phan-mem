@@ -11,7 +11,7 @@ console.log('lessons', LESSONS.length, 'bad', bad);
 for (const lab of LABS) { if (!lab.tests.length) console.log('no tests', lab.id); }
 // reference solutions
 const SOL = {
- 'l-01': 'int main(){printf("Xin chao K19IT\\n");return 0;}',
+ 'l-01': 'int main(){printf("Xin chao lop IT\\n");return 0;}',
  'l-02': 'int main(){int a,b;scanf("%d %d",&a,&b);printf("%d",a+b);}',
  'l-03': 'int main(){int n;scanf("%d",&n);if(n%2==0)printf("CHAN");else printf("LE");}',
  'l-04': 'int main(){float d;scanf("%f",&d);if(d>=8)printf("Gioi");else if(d>=6.5)printf("Kha");else if(d>=5)printf("Trung binh");else printf("Yeu");}',

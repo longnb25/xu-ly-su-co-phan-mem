@@ -91,9 +91,34 @@ function average(sc) {
   return w ? s / w : null;
 }
 const xepLoai = d => d == null ? '' : d >= 8 ? 'Giỏi' : d >= 6.5 ? 'Khá' : d >= 5 ? 'Trung bình' : 'Yếu';
-async function students() {
+const clsName = id => (CLASSES.find(c => c.id === id) || CLASSES[0]).name;
+function curCls() { if (isStudent()) return S.user.cls || 'K19'; try { return localStorage.getItem('vb_cls') || 'K19'; } catch (e) { return 'K19'; } }
+function clsTabs() {
+  if (isStudent()) return `<div class="tag" style="margin-bottom:12px">🎓 Lớp ${clsName(curCls())}</div>`;
+  return `<div class="seg clsbar" style="width:max-content;margin-bottom:14px">${CLASSES.map(c => `<button data-cls="${c.id}" class="${c.id === curCls() ? 'on' : ''}">Lớp ${c.name}</button>`).join('')}</div>`;
+}
+function bindCls() { $$('.clsbar button').forEach(b => b.onclick = () => { try { localStorage.setItem('vb_cls', b.dataset.cls); } catch (e) {} router(); }); }
+/* Chuyển dữ liệu cũ (chưa chia lớp) sang đúng lớp của từng sinh viên – chạy an toàn, chỉ xóa bản cũ sau khi đã ghi bản mới */
+let _mig = null;
+function migrateLegacy() {
+  return _mig || (_mig = (async () => {
+    const [sc, at, us] = await Promise.all([DB.list('scores'), DB.list('attendance'), DB.list('users')]);
+    const clsOf = id => (us[id] && us[id].cls) || 'K19';
+    for (const [k, v] of Object.entries(sc)) {
+      if (CLASSES.some(c => c.id === k) || !us[k] || us[k].role !== 'student') continue;
+      await DB.patch(`scores/${clsOf(k)}/${k}`, v); await DB.del('scores/' + k);
+    }
+    for (const [d, v] of Object.entries(at)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+      const by = {}; for (const [id, st] of Object.entries(v || {})) (by[clsOf(id)] ||= {})[id] = st;
+      for (const [c, obj] of Object.entries(by)) await DB.patch(`attendance/${c}/${d}`, obj);
+      await DB.del('attendance/' + d);
+    }
+  })().catch(e => { _mig = null; console.warn('migrate', e); }));
+}
+async function students(cls) {
   const u = await DB.list('users');
-  return Object.entries(u).filter(([, v]) => v.role === 'student').map(([id, v]) => ({id, ...v})).sort((a, b) => (a.ord ?? 999) - (b.ord ?? 999) || a.ten.localeCompare(b.ten, 'vi'));
+  return Object.entries(u).filter(([, v]) => v.role === 'student' && (!cls || (v.cls || 'K19') === cls)).map(([id, v]) => ({id, cls: 'K19', ...v})).sort((a, b) => (a.ord ?? 999) - (b.ord ?? 999) || a.ten.localeCompare(b.ten, 'vi'));
 }
 
 /* ----- Router & khung trang ----- */
@@ -140,7 +165,7 @@ async function router() {
   if (!rt) { $('#app').innerHTML = '<div class="card">Không tìm thấy trang. <a href="#/">Về trang chủ</a></div>'; return; }
   if (!rt.roles.includes(role())) { $('#app').innerHTML = `<div class="card warn note">Bạn cần đăng nhập với quyền phù hợp để xem trang này. <a href="#/login">Đăng nhập</a></div>`; return; }
   window.scrollTo(0, 0); loading();
-  try { await rt.fn(decodeURIComponent(seg.slice(2).join('/'))); if (window.revealAll) revealAll(); }
+  try { if (['', 'scores', 'rank', 'attendance'].includes(key)) await migrateLegacy(); await rt.fn(decodeURIComponent(seg.slice(2).join('/'))); if (window.revealAll) revealAll(); }
   catch (e) { console.error(e); $('#app').innerHTML = `<div class="card note warn"><b>Có lỗi:</b> ${esc(e.message)}<br><small>Kiểm tra kết nối mạng và Firebase (Rules đã mở read/write chưa).</small></div>`; }
 }
 window.addEventListener('hashchange', router);
@@ -175,7 +200,7 @@ async function viewLogin() {
       let id = $('#u').value.trim(); id = id.toLowerCase() === 'admin' ? 'admin' : keyOf(id.toUpperCase());
       const u = id ? await DB.get('users/' + id) : null;
       if (!u || await sha(u.salt + $('#p').value) !== u.hash) { msg.textContent = '❌ Sai tài khoản hoặc mật khẩu'; return; }
-      S.user = {id, role: u.role, name: fullName(u)}; localStorage.setItem('vb_user', JSON.stringify(S.user)); location.hash = '#/';
+      S.user = {id, role: u.role, name: fullName(u), cls: u.cls || 'K19'}; localStorage.setItem('vb_user', JSON.stringify(S.user)); location.hash = '#/';
     } catch (e) { msg.textContent = '⚠ ' + e.message; }
   };
   $('#go').onclick = go; $('#p').onkeydown = e => { if (e.key === 'Enter') go(); }; $('#u').onkeydown = e => { if (e.key === 'Enter') $('#p').focus(); };
@@ -187,11 +212,11 @@ const qk = (href, ic, t, d) => `<a class="card lcard qk" href="${href}"><div cla
 route('', ['guest', 'student', 'admin'], async () => {
   let mine = '';
   if (isStudent()) {
-    const sc = await DB.get('scores/' + S.user.id) || {}; const avg = average(sc);
+    const sc = await DB.get('scores/' + curCls() + '/' + S.user.id) || {}; const avg = average(sc);
     mine = `<div class="card"><h3>📌 Điểm của bạn</h3><div class="row">${COLS.map(c => `<div class="tag" style="font-size:14px;padding:7px 16px">${c.t}: <b>${sc[c.k] ?? '–'}</b></div>`).join('')}<div class="tag" style="font-size:14px;padding:7px 16px;background:var(--grad);color:#fff;border:0">TB tạm tính: <b>${avg == null ? '–' : fmt(avg)}</b> ${xepLoai(avg)}</div></div></div>`;
   }
   const code = `<span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span>\n\n<span class="ty">int</span> main() {\n    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">1</span>; i &lt;= <span class="nm">3</span>; i++)\n        printf(<span class="st">"Buoi %d\\n"</span>, i);\n    <span class="kw">return</span> <span class="nm">0</span>;\n}<span class="cursor"></span>`;
-  $('#app').innerHTML = `<section class="hero"><div><span class="badge">LẬP TRÌNH C · 18 BUỔI · K19IT</span><h1>XỬ LÍ SỰ CỐ<br>PHẦN MỀM</h1>
+  $('#app').innerHTML = `<section class="hero"><div><span class="badge">LẬP TRÌNH C · 18 BUỔI · K18IT &amp; K19IT</span><h1>XỬ LÍ SỰ CỐ<br>PHẦN MỀM</h1>
     <p>Học lập trình C từ con số 0: lý thuyết trực quan, ví dụ chạy ngay trên trình duyệt, bài tập thực tế và chấm điểm tự động.</p>
     <p style="margin-top:14px">${S.user ? `Xin chào, <b>${esc(S.user.name)}</b> 👋` : 'Bạn đang xem với tư cách khách (chỉ xem điểm & điểm danh).'}</p>
     <div class="stats"><div class="stat"><b>18</b><small>buổi học</small></div><div class="stat"><b>${DEFAULT_QUIZZES.length}+</b><small>đề trắc nghiệm</small></div><div class="stat"><b>${DEFAULT_LABS.length}</b><small>bài thực hành</small></div><div class="stat"><b>C</b><small>chạy trên web</small></div></div></div>

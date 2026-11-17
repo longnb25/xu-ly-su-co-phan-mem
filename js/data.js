@@ -58,7 +58,7 @@ const DEFAULT_QUIZZES = [
 ];
 
 const DEFAULT_LABS = [
-  {id: 'l-01', title: 'Bài 1 · Hello + họ tên', lesson: 1, desc: 'In ra đúng dòng chữ: <b>Xin chao K19IT</b> (xuống dòng ở cuối).', starter: '#include <stdio.h>\n\nint main() {\n    // Viết code ở đây\n    return 0;\n}\n', tests: [{in: '', out: 'Xin chao K19IT'}]},
+  {id: 'l-01', title: 'Bài 1 · Hello + họ tên', lesson: 1, desc: 'In ra đúng dòng chữ: <b>Xin chao lop IT</b> (xuống dòng ở cuối).', starter: '#include <stdio.h>\n\nint main() {\n    // Viết code ở đây\n    return 0;\n}\n', tests: [{in: '', out: 'Xin chao lop IT'}]},
   {id: 'l-02', title: 'Bài 2 · Tổng hai số', lesson: 4, desc: 'Nhập hai số nguyên a, b. In ra <b>tổng</b> của chúng.', starter: '#include <stdio.h>\n\nint main() {\n    int a, b;\n    // Nhập a, b rồi in tổng\n    return 0;\n}\n', tests: [{in: '3 4', out: '7'}, {in: '-5 12', out: '7'}, {in: '100 250', out: '350'}]},
   {id: 'l-03', title: 'Bài 3 · Chẵn hay lẻ', lesson: 5, desc: 'Nhập số nguyên n. In <b>CHAN</b> nếu n chẵn, ngược lại in <b>LE</b>.', starter: '#include <stdio.h>\n\nint main() {\n    int n;\n    scanf("%d", &n);\n    return 0;\n}\n', tests: [{in: '4', out: 'CHAN'}, {in: '7', out: 'LE'}, {in: '0', out: 'CHAN'}, {in: '-3', out: 'LE'}]},
   {id: 'l-04', title: 'Bài 4 · Xếp loại học lực', lesson: 6, desc: 'Nhập điểm (số thực). In: <b>Gioi</b> (≥8), <b>Kha</b> (≥6.5), <b>Trung binh</b> (≥5), ngược lại <b>Yeu</b>.', starter: '#include <stdio.h>\n\nint main() {\n    float d;\n    scanf("%f", &d);\n    return 0;\n}\n', tests: [{in: '9', out: 'Gioi'}, {in: '7', out: 'Kha'}, {in: '5.5', out: 'Trung binh'}, {in: '3', out: 'Yeu'}]},
@@ -82,7 +82,9 @@ const SCHEDULE = (() => {
 const schedOf0 = n => { const s = SCHEDULE[n - 1]; return s ? s.wd.toUpperCase() + ' ' + s.date.split('-').reverse().join('/') : ''; };
 const schedOf = date => SCHEDULE.find(x => x.date === date);
 
-const SAMPLE_CODE = '#include <stdio.h>\n\nint main() {\n    printf("Xin chao K19IT!\\n");\n    return 0;\n}\n';
+const CLASSES = [{id: 'K19', name: 'K19IT'}, {id: 'K18', name: 'K18IT'}];
+const SEEDS = () => ({K19: SEED_STUDENTS, K18: SEED_K18});
+const SAMPLE_CODE = '#include <stdio.h>\n\nint main() {\n    printf("Xin chao lop IT!\\n");\n    return 0;\n}\n';
 
 const COLS = [
   {k: 'k15_1', t: '15p #1', g: '15 phút', w: 1}, {k: 'k15_2', t: '15p #2', g: '15 phút', w: 1},
@@ -90,6 +92,15 @@ const COLS = [
   {k: 'thi', t: 'Thi', g: 'Thi', w: 3}
 ];
 
+const SEED_K18 = [
+  ['180CIT0262', 'Nguyễn Trần Trung', 'Hiếu', 'Cao đẳng', ''], ['180CIT0252', 'Nguyễn Hoàng', 'Phong', 'Cao đẳng', ''],
+  ['180CIT0274', 'Nguyễn Văn', 'Phước', 'Cao đẳng', ''], ['181TIT0113', 'Nguyễn Thị Ngọc', 'Hà', 'Trung Cấp', ''],
+  ['181TIT0047', 'Lý Trịnh Gia', 'Hân', 'Trung Cấp', ''], ['180TIT0261', 'Huỳnh Duy', 'Khả', 'Trung Cấp', ''],
+  ['181TIT0178', 'Phan Nguyễn Anh', 'Kiệt', 'Trung Cấp', ''], ['181TIT0192', 'Hồ Hoàng Nhật', 'Nam', 'Trung Cấp', ''],
+  ['181TIT0323', 'Nguyễn Hoàng', 'Nam', 'Trung Cấp', ''], ['181TIT0210', 'Phan Minh', 'Nhật', 'Trung Cấp', ''],
+  ['181TIT0318', 'Hồ Đức', 'Thắng', 'Trung Cấp', ''], ['181TIT0142', 'Lê Trọng Minh', 'Trí', 'Trung Cấp', ''],
+  ['180TIT0286', 'Huỳnh Anh', 'Tuấn', 'Trung Cấp', '']
+];
 const SEED_STUDENTS = [
   ['190CIT0321', 'Trịnh Đỗ Xuân', 'Hòa', 'Cao đẳng', ''], ['190CIT0271', 'Trần Nhựt', 'Khanh', 'Cao đẳng', ''],
   ['190CIT0395', 'Bàn Gia', 'Lâm', 'Cao đẳng', 'Nghỉ Học'], ['191TIT0246', 'Trần Quang', 'Duy', 'Trung Cấp', ''],
