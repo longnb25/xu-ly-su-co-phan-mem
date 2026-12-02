@@ -22,3 +22,14 @@
 .att .dot{color:var(--bd);font-size:20px}
 .att tr.me td:nth-child(2){box-shadow:inset 4px 0 0 var(--pri)}
 .att tr.me td{outline:none}
+
+/* ===== Sửa lỗi: code dài làm mất nút / ô input-output ===== */
+.ide{grid-template-rows:minmax(0,1fr);overflow:hidden;overflow:clip}
+.ide .main{min-height:0;min-width:0;overflow:hidden;overflow:clip}
+.ide .tool{flex:none}
+.ide .edwrap{flex:1 1 0;min-height:0;height:0}
+.ide .gut{overflow:hidden;min-height:0}
+.ide .bottom{flex:none}
+.ide .bottom>div{min-height:0}
+.ide .bottom textarea,.ide .bottom .runout{min-height:0}
+@media(max-width:900px){.ide .edwrap{height:340px;flex:none}}
