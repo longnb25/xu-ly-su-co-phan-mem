@@ -465,7 +465,7 @@ class VM {
       printf: a => { const s = this.format(this.cstr(a[0][0]), a.slice(1)); this.emit(s); return [s.length, 'int']; },
       puts: a => { this.emit(this.cstr(a[0][0]) + '\n'); return [1, 'int']; },
       putchar: a => { this.emit(String.fromCharCode(a[0][0])); return [a[0][0], 'int']; },
-      getchar: () => [this.ip < this.inp.length ? this.inp.charCodeAt(this.ip++) : -1, 'int'],
+      getchar: () => { if (this.ip >= this.inp.length) this.needMore(); return [this.ip < this.inp.length ? this.inp.charCodeAt(this.ip++) : -1, 'int']; },
       scanf: a => this.scanf(a),
       strlen: a => [this.cstr(a[0][0]).length, 'long'],
       strcpy: a => { const s = this.cstr(a[1][0]); for (let i = 0; i <= s.length; i++) this.wr(a[0][0] + i, i < s.length ? s.charCodeAt(i) : 0); return a[0]; },
@@ -522,16 +522,18 @@ class VM {
     }
     return out;
   }
+  /* Chế độ console tương tác: hết dữ liệu nhập thì dừng lại chờ người dùng gõ tiếp */
+  needMore() { if (this.opt.interactive) { const e = new Error('need input'); e.needInput = true; throw e; } }
   scanf(a) {
     const f = this.cstr(a[0][0]); let ai = 1, cnt = 0; const inp = this.inp;
     const skip = () => { while (this.ip < inp.length && /\s/.test(inp[this.ip])) this.ip++; };
     for (let i = 0; i < f.length; i++) {
       if (/\s/.test(f[i])) { skip(); continue; }
-      if (f[i] !== '%') { skip(); if (inp[this.ip] === f[i]) this.ip++; else return [cnt, 'int']; continue; }
+      if (f[i] !== '%') { skip(); if (this.ip >= inp.length) this.needMore(); if (inp[this.ip] === f[i]) this.ip++; else return [cnt, 'int']; continue; }
       const m = /^%(\d+)?(?:hh|h|ll|l|L)?([dioufeEgGcsx])/.exec(f.slice(i)); if (!m) continue; i += m[0].length - 1;
       const cv = m[2], arg = a[ai++]; if (!arg) break; const addr = arg[0], et = arg[1] && arg[1].p;
       if (cv !== 'c') skip();
-      if (this.ip >= inp.length) return [cnt || -1, 'int'];
+      if (this.ip >= inp.length) { this.needMore(); return [cnt || -1, 'int']; }
       if (cv === 'c') { this.wr(addr, inp.charCodeAt(this.ip++)); cnt++; continue; }
       if (cv === 's') { let s = ''; while (this.ip < inp.length && !/\s/.test(inp[this.ip])) s += inp[this.ip++]; for (let k = 0; k <= s.length; k++) this.wr(addr + k, k < s.length ? s.charCodeAt(k) : 0); cnt++; continue; }
       const rx = (cv === 'f' || cv === 'e' || cv === 'E' || cv === 'g' || cv === 'G') ? /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/ : (cv === 'x' ? /^[+-]?(0[xX])?[0-9a-fA-F]+/ : /^[+-]?\d+/);
@@ -553,6 +555,7 @@ root.CInterp = {
       const exit = vm.run();
       return {out: vm.out, exit, err: null};
     } catch (e) {
+      if (e.needInput) return {out: vm.out, needInput: true, err: null};
       if (e.exit !== undefined) return {out: vm.out, exit: e.exit, err: null};
       if (e instanceof RangeError) return {out: vm ? vm.out : '', err: 'Tràn ngăn xếp (đệ quy quá sâu)', line: vm && vm.ln};
       if (e.cerr) return {out: vm ? vm.out : '', err: e.message, line: e.line, exit: -1};

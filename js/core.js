@@ -127,6 +127,7 @@ function route(path, roles, fn) { ROUTES[path] = {roles, fn}; }
 const IC = {
   home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', book: '<path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4z"/><path d="M20 4h-6a3 3 0 00-3 3"/><path d="M20 4v14h-7"/>',
   folder: '<path d="M3 6a2 2 0 012-2h4l2 3h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>', code: '<path d="M8 8l-5 4 5 4"/><path d="M16 8l5 4-5 4"/><path d="M14 5l-4 14"/>',
+  exam: '<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="M9 9l-2 1.5L9 12"/><path d="M15 9l2 1.5-2 1.5"/>',
   quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.7-1.5 1.2-1.5 2.5"/><path d="M12 17.5v.01"/>', flask: '<path d="M9 3h6"/><path d="M10 3v6L4.5 19a1.5 1.5 0 001.3 2.2h12.4a1.5 1.5 0 001.3-2.2L14 9V3"/><path d="M7.5 15h9"/>',
   chart: '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>', trophy: '<path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3"/><path d="M7 5H4v2a3 3 0 003 3"/>',
   cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M8 15l2.5 2.5L16 13"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.5a3.5 3.5 0 010 7"/><path d="M18 14a6 6 0 013.5 6"/>'
@@ -140,6 +141,7 @@ const NAV = [
   ['', '#/ide', 'Lập trình C', 'code', ['student', 'admin']],
   ['Kiểm tra', '#/quizzes', 'Trắc nghiệm', 'quiz', ['student', 'admin']],
   ['', '#/labs', 'Thực hành', 'flask', ['student', 'admin']],
+  ['', '#/exams', 'Thi thực hành', 'exam', ['student', 'admin']],
   ['Lớp học', '#/scores', 'Bảng điểm', 'chart', ['guest', 'student', 'admin']],
   ['', '#/rank', 'Xếp hạng', 'trophy', ['student', 'admin']],
   ['', '#/attendance', 'Điểm danh', 'cal', ['guest', 'student', 'admin']],
@@ -148,8 +150,8 @@ const NAV = [
 function renderShell() {
   const r = role(), cur = location.hash || '#/';
   $('#nav').innerHTML = NAV.filter(n => n[4].includes(r)).map(n => `${n[0] ? `<div class="navg">${n[0]}</div>` : ''}<a href="${n[1]}" class="${isOn(n[1], cur) ? 'on' : ''}">${icon(n[3])}${n[2]}</a>`).join('');
-  const pg = NAV.find(n => n[1] !== '#/' && cur.startsWith(n[1])) || NAV[0]; const lessonLike = /^#\/(lesson|material|quiz|lab)\//.test(cur);
-  $('#crumb').innerHTML = `${esc(cur === '#/login' ? 'Đăng nhập' : (lessonLike ? ({lesson: 'Bài học', material: 'Học liệu', quiz: 'Trắc nghiệm', lab: 'Thực hành'})[cur.split('/')[1]] : pg[2]))}<small>XỬ LÍ SỰ CỐ PHẦN MỀM · Lập trình C</small>`;
+  const pg = NAV.find(n => n[1] !== '#/' && cur.startsWith(n[1])) || NAV[0]; const lessonLike = /^#\/(lesson|material|quiz|lab|exam|examsub)\//.test(cur);
+  $('#crumb').innerHTML = `${esc(cur === '#/login' ? 'Đăng nhập' : (lessonLike ? ({lesson: 'Bài học', material: 'Học liệu', quiz: 'Trắc nghiệm', lab: 'Thực hành', exam: 'Thi thực hành', examsub: 'Chấm thi thực hành'})[cur.split('/')[1]] : pg[2]))}<small>XỬ LÍ SỰ CỐ PHẦN MỀM · Lập trình C</small>`;
   $('#side').classList.remove('open');
   const ini = S.user ? (S.user.name || '?').trim().split(' ').pop()[0].toUpperCase() : '👤';
   $('#who').innerHTML = S.user
